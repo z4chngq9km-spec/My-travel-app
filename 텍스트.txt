@@ -1,0 +1,194 @@
+import React, { useState } from 'react';
+import { 
+  Plane, MapPin, Heart, Utensils, Camera, ShoppingBag, 
+  Music, Info, Sparkles, Navigation, Clock, Car, 
+  Ship, GlassWater, Coffee, Calendar, ChevronRight
+} from 'lucide-react';
+
+// --- 일정 데이터 (이동 정보 포함) ---
+const scheduleData = [
+  {
+    day: "Day 1",
+    date: "1.15 (목)",
+    title: "설레는 출국 & 첫날",
+    events: [
+      { time: "16:00", title: "인천공항 도착", desc: "면세점 쇼핑 및 주류 수령", icon: <ShoppingBag size={14}/>, color: "purple" },
+      { type: "travel", dist: "인천 → 코타", duration: "5시간 30분", method: "항공(TW153)" },
+      { time: "23:05", title: "코타 공항 도착", desc: "입국심사 및 그랩 호출", icon: <Plane size={14}/>, color: "blue" },
+      { type: "travel", dist: "10km", duration: "15분", method: "그랩" },
+      { time: "00:30", title: "더 시가르 호텔", desc: "주니어 발코니 스위트 체크인", icon: <MapPin size={14}/>, color: "emerald" }
+    ]
+  },
+  {
+    day: "Day 2",
+    date: "1.16 (금)",
+    title: "섬투어 & 불금 클러빙",
+    events: [
+      { time: "09:30", title: "제셀톤 포인트", desc: "섬 투어 출발(사피, 마누칸)", icon: <Ship size={14}/>, color: "blue" },
+      { type: "travel", dist: "3km", duration: "10분", method: "그랩/도보" },
+      { time: "17:30", title: "워터프론트 선셋", desc: "토스카니 맥주 타임", icon: <GlassWater size={14}/>, color: "orange" },
+      { type: "travel", dist: "500m", duration: "5분", method: "도보" },
+      { time: "19:30", title: "아피아피 야시장", desc: "가야 스트리트 현지 먹방", icon: <Utensils size={14}/>, color: "yellow" },
+      { type: "travel", dist: "300m", duration: "3분", method: "도보" },
+      { time: "22:00", title: "클럽 B.E.D", desc: "불금 라이브 밴드 & 유흥", icon: <Music size={14}/>, color: "indigo" }
+    ]
+  },
+  {
+    day: "Day 3",
+    date: "1.17 (토)",
+    title: "맛집 탐방 & 라사리아 이동",
+    events: [
+      { time: "11:00", title: "시내 맛집 탐방", desc: "이펑 락사 또는 유육면", icon: <Utensils size={14}/>, color: "red" },
+      { type: "travel", dist: "1.5km", duration: "7분", method: "그랩" },
+      { time: "14:00", title: "KK 플라자 쇼핑", desc: "리조트용 술/물 사재기 필수", icon: <ShoppingBag size={14}/>, color: "blue" },
+      { type: "travel", dist: "35km", duration: "50분", method: "그랩(장거리)" },
+      { time: "16:30", title: "라사리아 체크인", desc: "가든 윙 디럭스 오션뷰", icon: <MapPin size={14}/>, color: "emerald" }
+    ]
+  },
+  {
+    day: "Day 4",
+    date: "1.18 (일)",
+    title: "❤️ 1200일 Anniversary",
+    isSpecial: true,
+    events: [
+      { time: "09:00", title: "라사리아 조식", desc: "커피 테라스 뷔페", icon: <Coffee size={14}/>, color: "orange" },
+      { type: "travel", dist: "리조트 내", duration: "5분", method: "도보" },
+      { time: "13:00", title: "프라이빗 비치", desc: "1200일 기념 촬영", icon: <Camera size={14}/>, color: "pink" },
+      { type: "travel", dist: "리조트 내", duration: "5분", method: "도보" },
+      { time: "18:00", title: "기념일 디너", desc: "리조트 내 만찬", icon: <Utensils size={14}/>, color: "rose" }
+    ]
+  },
+  {
+    day: "Day 5",
+    date: "1.19 (월)",
+    title: "반딧불 투어 & 귀국",
+    events: [
+      { time: "12:00", title: "체크아웃", desc: "로비 짐보관 후 자유시간", icon: <Info size={14}/>, color: "gray" },
+      { type: "travel", dist: "50km", duration: "1시간 20분", method: "투어 차량" },
+      { time: "14:30", title: "반딧불 투어", desc: "나나문 선셋 & 반딧불 관람", icon: <Sparkles size={14}/>, color: "yellow" },
+      { type: "travel", dist: "75km", duration: "1시간 40분", method: "투어 차량" },
+      { time: "21:30", title: "코타 공항 도착", desc: "귀국 수속", icon: <Plane size={14}/>, color: "slate" }
+    ]
+  }
+];
+
+export default function App() {
+  const [currentDay, setCurrentDay] = useState(0);
+
+  // Tailwind 컬러 매핑 헬퍼
+  const getColorClasses = (color) => {
+    const mapping = {
+      purple: 'text-purple-500 border-purple-100 bg-purple-500',
+      blue: 'text-blue-500 border-blue-100 bg-blue-500',
+      emerald: 'text-emerald-500 border-emerald-100 bg-emerald-500',
+      orange: 'text-orange-500 border-orange-100 bg-orange-500',
+      yellow: 'text-yellow-500 border-yellow-100 bg-yellow-500',
+      indigo: 'text-indigo-500 border-indigo-100 bg-indigo-500',
+      red: 'text-red-500 border-red-100 bg-red-500',
+      pink: 'text-pink-500 border-pink-100 bg-pink-500',
+      rose: 'text-rose-500 border-rose-100 bg-rose-500',
+      gray: 'text-gray-500 border-gray-100 bg-gray-500',
+      slate: 'text-slate-500 border-slate-100 bg-slate-500'
+    };
+    return mapping[color] || mapping.slate;
+  };
+
+  return (
+    <div className="max-w-md mx-auto min-h-screen bg-slate-50 font-sans pb-24 text-slate-800 antialiased">
+      {/* Header */}
+      <header className="bg-white/80 backdrop-blur-md p-6 pt-10 rounded-b-[2.5rem] shadow-sm border-b border-slate-100 flex justify-between items-center sticky top-0 z-50">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight text-slate-900">코타키나발루 🏝️</h1>
+          <p className="text-[10px] font-extrabold text-teal-600 uppercase tracking-widest mt-1">1,200 Days Anniversary</p>
+        </div>
+        <div className="bg-pink-50 text-pink-500 p-3 rounded-2xl">
+          <Heart className="fill-current animate-pulse" size={20} />
+        </div>
+      </header>
+
+      <main className="p-5">
+        {/* Day Selector Tabs */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar mb-8 py-2">
+          {scheduleData.map((day, idx) => (
+            <button
+              key={idx}
+              onClick={() => setCurrentDay(idx)}
+              className={`flex-shrink-0 px-6 py-2.5 rounded-2xl text-xs font-black transition-all transform active:scale-95 ${
+                currentDay === idx 
+                ? 'bg-slate-900 text-white shadow-xl scale-105' 
+                : 'bg-white text-slate-400 border border-slate-100 hover:bg-slate-50'
+              }`}
+            >
+              {day.day}
+            </button>
+          ))}
+        </div>
+
+        {/* Timeline Content */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 mb-4 ml-2">
+            <Calendar size={16} className="text-teal-600" />
+            <span className="font-black text-slate-900 text-sm">{scheduleData[currentDay].date} · {scheduleData[currentDay].title}</span>
+          </div>
+
+          <div className="relative">
+            {scheduleData[currentDay].events.map((item, idx) => (
+              <div key={idx} className="animate-in fade-in slide-in-from-bottom-3 duration-300" style={{ animationDelay: `${idx * 50}ms` }}>
+                {item.type === 'travel' ? (
+                  <div className="flex items-center gap-4 ml-8 my-1 py-1">
+                    <div className="flex flex-col items-center">
+                      <div className="w-0.5 h-10 border-l-2 border-dashed border-slate-200"></div>
+                    </div>
+                    <div className="bg-slate-100/60 px-4 py-2 rounded-xl flex items-center gap-4 border border-slate-100">
+                      <Car size={12} className="text-slate-400" />
+                      <div className="flex gap-4 text-[10px] font-bold">
+                        <span className="text-teal-700 flex items-center gap-1"><Navigation size={10}/> {item.dist}</span>
+                        <span className="text-orange-600 flex items-center gap-1"><Clock size={10}/> {item.duration}</span>
+                        <span className="bg-white/80 px-1.5 py-0.5 rounded text-slate-500 border border-slate-200">{item.method}</span>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-4 items-start relative z-10 mb-2">
+                    <div className={`p-2.5 rounded-full shadow-sm bg-white border-2 shrink-0 ${getColorClasses(item.color).split(' ')[1]}`}>
+                      <div className={getColorClasses(item.color).split(' ')[0]}>{item.icon}</div>
+                    </div>
+                    <div className="bg-white p-5 rounded-[1.5rem] shadow-sm border border-slate-100 flex-1 hover:shadow-md transition-shadow">
+                      <div className="flex justify-between items-start mb-1">
+                        <h4 className="font-bold text-slate-800 text-sm leading-tight">{item.title}</h4>
+                        <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full">{item.time}</span>
+                      </div>
+                      <p className="text-xs text-slate-500 font-medium leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+
+      {/* Persistent Bottom Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-lg border-t border-slate-100 px-10 py-5 pb-8 flex justify-between items-center z-50 rounded-t-[2.5rem] shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.08)] max-w-md mx-auto">
+        <button className="flex flex-col items-center text-teal-600">
+          <MapPin size={20} strokeWidth={2.5} />
+          <span className="text-[10px] font-black mt-1.5">일정</span>
+        </button>
+        <button className="flex flex-col items-center text-slate-300 hover:text-slate-400 transition-colors">
+          <Utensils size={20} strokeWidth={2.5} />
+          <span className="text-[10px] font-black mt-1.5">맛집</span>
+        </button>
+        <button className="flex flex-col items-center text-slate-300 hover:text-slate-400 transition-colors">
+          <Info size={20} strokeWidth={2.5} />
+          <span className="text-[10px] font-black mt-1.5">정보</span>
+        </button>
+      </nav>
+
+      <style dangerouslySetInnerHTML={{ __html: `
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      `}} />
+    </div>
+  );
+}
+
